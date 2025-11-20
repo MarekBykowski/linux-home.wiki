@@ -1,28 +1,28 @@
-## Konfiguracja statycznego IP w Ubuntu 24.04 (Netplan + NetworkManager)
+## Static IP configuration on Ubuntu 24.04 (Netplan + NetworkManager)
 
-Poniższa procedura pozwala ustawić statyczny adres IPv4 na interfejsie `eno1`.
+This procedure configures a static IPv4 address on interface `eno1`.
 
-### 1. Sprawdź nazwę interfejsu
+### 1. Check your network interface
 
 ```
 ip a
 ```
 
-### 2. Edytuj konfigurację Netplan
+### 2. Edit the Netplan configuration
 
-Plik konfiguracyjny:
+File:
 
 ```
 /etc/netplan/01-network-manager-all.yaml
 ```
 
-Edytuj:
+Edit:
 
 ```
 sudo nano /etc/netplan/01-network-manager-all.yaml
 ```
 
-Wstaw:
+Insert:
 
 ```yaml
 network:
@@ -42,48 +42,48 @@ network:
           - 8.8.8.8
 ```
 
-### 3. Popraw uprawnienia pliku
+### 3. Fix permissions
 
 ```
 sudo chmod 600 /etc/netplan/01-network-manager-all.yaml
 ```
 
-### 4. Zastosuj Netplan
+### 4. Apply the Netplan configuration
 
 ```
 sudo netplan apply
 ```
 
-### 5. Wyłącz DHCP w NetworkManager
+### 5. Disable DHCP in NetworkManager
 
-Sprawdź nazwę połączenia:
+Check the connection name:
 
 ```
 nmcli connection show
 ```
 
-Zwykle jest to `netplan-eno1`.
+Usually it is `netplan-eno1`.
 
-Ustaw statyczny adres również w NetworkManager:
+Set the static IP in NetworkManager (required to prevent extra DHCP address):
 
 ```
 sudo nmcli connection modify "netplan-eno1" ipv4.method manual ipv4.addresses "192.168.0.50/24" ipv4.gateway "192.168.0.1" ipv4.dns "1.1.1.1 8.8.8.8" ipv4.ignore-auto-dns yes ipv4.dhcp-hostname ""
 ```
 
-Restart połączenia:
+Restart the connection:
 
 ```
 sudo nmcli connection down "netplan-eno1"
 sudo nmcli connection up "netplan-eno1"
 ```
 
-### 6. Sprawdź efekt
+### 6. Verify
 
 ```
 ip a
 ```
 
-Oczekiwany wynik:
+Expected output:
 
 ```
 inet 192.168.0.50/24
