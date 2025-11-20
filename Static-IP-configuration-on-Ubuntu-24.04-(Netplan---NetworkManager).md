@@ -1,5 +1,3 @@
-## Static IP configuration on Ubuntu 24.04 (Netplan + NetworkManager)
-
 This procedure configures a static IPv4 address on interface `eno1`.
 
 ### 1. Check your network interface
