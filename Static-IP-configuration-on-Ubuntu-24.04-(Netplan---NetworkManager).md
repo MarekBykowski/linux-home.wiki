@@ -14,10 +14,10 @@ File:
 /etc/netplan/01-network-manager-all.yaml
 ```
 
-Edit:
+Edit using vim:
 
 ```
-sudo nano /etc/netplan/01-network-manager-all.yaml
+sudo vim /etc/netplan/01-network-manager-all.yaml
 ```
 
 Insert:
@@ -40,7 +40,7 @@ network:
           - 8.8.8.8
 ```
 
-### 3. Fix permissions
+### 3. Fix file permissions
 
 ```
 sudo chmod 600 /etc/netplan/01-network-manager-all.yaml
@@ -62,27 +62,7 @@ nmcli connection show
 
 Usually it is `netplan-eno1`.
 
-Set the static IP in NetworkManager (required to prevent extra DHCP address):
+Set the static IP in NetworkManager (required to prevent an extra DHCP address):
 
 ```
-sudo nmcli connection modify "netplan-eno1" ipv4.method manual ipv4.addresses "192.168.0.50/24" ipv4.gateway "192.168.0.1" ipv4.dns "1.1.1.1 8.8.8.8" ipv4.ignore-auto-dns yes ipv4.dhcp-hostname ""
-```
-
-Restart the connection:
-
-```
-sudo nmcli connection down "netplan-eno1"
-sudo nmcli connection up "netplan-eno1"
-```
-
-### 6. Verify
-
-```
-ip a
-```
-
-Expected output:
-
-```
-inet 192.168.0.50/24
-```
+sudo nmcli connection modify "netplan-eno1" ipv4.method manual ipv4.addresses "192.168.0.50/24" ipv4.gateway "192.168.0.1" ipv4.dns "1.1.1.
