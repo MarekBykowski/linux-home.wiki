@@ -6,7 +6,6 @@ This guide describes how to install Home Assistant, Mosquitto MQTT, and Zigbee2M
 - Docker CE installed
 - Zigbee 3.0 USB dongle
 - Terminal access
-- You use **vim**
 
 # 2. Check Zigbee dongle path
 
