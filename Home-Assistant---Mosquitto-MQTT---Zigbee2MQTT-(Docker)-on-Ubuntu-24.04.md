@@ -1,4 +1,4 @@
-This guide describes how to install Home Assistant, Mosquitto MQTT, and Zigbee2MQTT using Docker on Ubuntu 24.04.
+This guide describes how to install Home Assistant, Mosquitto MQTT, and Zigbee2MQTT using Docker on Ubuntu 24.04. It uses a `.env` file so the Zigbee dongle path does not need to be hardcoded in docker-compose.yml.
 
 # 1. Requirements
 
@@ -9,7 +9,7 @@ This guide describes how to install Home Assistant, Mosquitto MQTT, and Zigbee2M
 
 # 2. Check Zigbee dongle path
 
-Connect your USB Zigbee dongle and run:
+Connect your Zigbee USB dongle and run:
 
 ```
 ls -l /dev/serial/by-id/
@@ -21,7 +21,7 @@ Example output:
 usb-ITead_Sonoff_Zigbee_3.0_USB_Dongle_Plus_V2_XXXXXXXX
 ```
 
-Copy this full path. You will need it in docker-compose.
+Copy the full path.
 
 # 3. Create folder structure
 
@@ -34,13 +34,25 @@ mkdir -p ~/ha/zigbee2mqtt/data
 cd ~/ha
 ```
 
-# 4. Create docker-compose.yml (with vim)
+# 4. Create `.env` file for variable support
+
+Create file:
 
 ```
-vim docker-compose.yml
+.env
 ```
 
-And paste the following:
+Content:
+
+```
+YOUR_DONGLE_ID=/dev/serial/by-id/usb-ITead_Sonoff_Zigbee_3.0_USB_Dongle_Plus_V2_XXXXXXXX
+```
+
+Replace the value with your actual dongle path from step 2.
+
+Docker Compose automatically loads `.env` files located in the same directory as docker-compose.yml.
+
+# 5. Create docker-compose.yml
 
 ```
 version: "3.8"
@@ -75,23 +87,22 @@ services:
     volumes:
       - ./zigbee2mqtt/data:/app/data
     devices:
-      - "/dev/serial/by-id/YOUR_DONGLE_ID:/dev/ttyACM0"
+      - "${YOUR_DONGLE_ID}:/dev/ttyACM0"
     ports:
       - "8080:8080"
     environment:
-      - TZ=Europe/Warsaw
+      - TZ=Europe/Warsaw"
 ```
 
-Replace `YOUR_DONGLE_ID` with the actual path from step 2.
+# 6. Create Mosquitto configuration
 
-
-# 5. Create Mosquitto configuration (with vim)
+File:
 
 ```
-vim ~/ha/mosquitto/config/mosquitto.conf
+~/ha/mosquitto/config/mosquitto.conf
 ```
 
-Paste:
+Content:
 
 ```
 persistence true
@@ -105,19 +116,15 @@ listener 9001
 protocol websockets
 ```
 
-Save with:
+# 7. Create Zigbee2MQTT configuration
+
+File:
 
 ```
-Esc :wq
+~/ha/zigbee2mqtt/data/configuration.yaml
 ```
 
-# 6. Create Zigbee2MQTT configuration (with vim)
-
-```
-vim ~/ha/zigbee2mqtt/data/configuration.yaml
-```
-
-Paste:
+Content:
 
 ```
 homeassistant: true
@@ -156,19 +163,13 @@ frontend:
   host: 0.0.0.0
 ```
 
-Save:
-
-```
-Esc :wq
-```
-
-To generate a secure key:
+To generate a strong Zigbee key:
 
 ```
 openssl rand -hex 16
 ```
 
-# 7. Start all Docker services
+# 8. Start all services
 
 ```
 cd ~/ha
@@ -176,7 +177,7 @@ docker compose pull
 docker compose up -d
 ```
 
-# 8. Access interfaces
+# 9. Access interfaces
 
 Home Assistant:
 ```
@@ -188,27 +189,26 @@ Zigbee2MQTT:
 http://YOUR_IP:8080
 ```
 
-# 9. Add MQTT integration in Home Assistant
+# 10. Add MQTT integration in Home Assistant
 
-1. Open Home Assistant  
-2. Go to Settings → Devices & Services  
-3. Click "Add Integration"  
-4. Choose **MQTT**  
-5. It should auto-detect Mosquitto  
-6. Zigbee2MQTT devices will appear automatically
+1. Go to Settings → Devices & Services  
+2. Add Integration  
+3. Select **MQTT**  
+4. Home Assistant will auto-detect Mosquitto  
+5. Zigbee2MQTT entities will be discovered automatically
 
-# 10. Pair Zigbee devices
+# 11. Pair Zigbee devices
 
-In Zigbee2MQTT UI:
+Open Zigbee2MQTT UI:
 
-1. Set **Permit join → ON**  
-2. Put the device in pairing mode  
-3. Wait for detection  
-4. Set **Permit join → OFF**
+1. Enable **Permit join**  
+2. Put the device into pairing mode  
+3. Wait until it appears  
+4. Disable **Permit join**
 
-# 11. Useful commands
+# 12. Useful commands
 
-View logs:
+Logs:
 
 ```
 docker logs -f homeassistant
@@ -216,46 +216,47 @@ docker logs -f mosquitto
 docker logs -f zigbee2mqtt
 ```
 
-Restart containers:
+Restart all:
 
 ```
 docker compose up -d
 ```
 
-Stop containers:
+Stop all:
 
 ```
 docker compose down
 ```
 
-# 12. Backup
+# 13. Backup
 
-Backup these folders:
+Backup these directories:
 
 - `~/ha/homeassistant`
 - `~/ha/zigbee2mqtt/data`
 - `~/ha/mosquitto/data`
 
-# 13. Common problems and fixes
+# 14. Troubleshooting
 
 ## Zigbee2MQTT cannot open serial port
 
-- Check dongle path:
+- Check:
   ```
   ls -l /dev/serial/by-id/
   ```
-- Ensure ZHA in Home Assistant is disabled  
-- Confirm correct device mapping in docker-compose
+- Ensure ZHA integration in Home Assistant is disabled  
+- Confirm `.env` contains the correct dongle path  
+- Ensure docker-compose.yml uses `${YOUR_DONGLE_ID}`
 
-## Zigbee devices do not pair
+## Devices do not pair
 
-- Hold device next to dongle  
+- Move device closer to dongle  
 - Reset the device  
-- Try Zigbee channels: **15**, **20**, **25**
+- Use Zigbee channels 15, 20, or 25
 
-## Home Assistant does not see devices
+## Devices do not show in Home Assistant
 
-Test MQTT:
+Check MQTT discovery:
 
 ```
 mosquitto_sub -h YOUR_IP -t "zigbee2mqtt/#" -v
@@ -266,5 +267,3 @@ Check logs:
 ```
 docker logs -f zigbee2mqtt
 ```
-
-# End of Guide
