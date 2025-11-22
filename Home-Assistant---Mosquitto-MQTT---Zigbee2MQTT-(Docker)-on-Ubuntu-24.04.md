@@ -1,4 +1,4 @@
-This guide describes how to install Home Assistant, Mosquitto MQTT, and Zigbee2MQTT using Docker on Ubuntu 24.04. It uses **vim** for all configuration files.
+This guide describes how to install Home Assistant, Mosquitto MQTT, and Zigbee2MQTT using Docker on Ubuntu 24.04.
 
 # 1. Requirements
 
@@ -41,7 +41,7 @@ cd ~/ha
 vim docker-compose.yml
 ```
 
-Press **i** to enter insert mode and paste the following:
+And paste the following:
 
 ```
 version: "3.8"
@@ -85,11 +85,6 @@ services:
 
 Replace `YOUR_DONGLE_ID` with the actual path from step 2.
 
-Press **Esc**, then type:
-
-```
-:wq
-```
 
 # 5. Create Mosquitto configuration (with vim)
 
