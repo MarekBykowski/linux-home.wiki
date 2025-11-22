@@ -55,43 +55,42 @@ Docker Compose automatically loads `.env` files located in the same directory as
 # 5. Create docker-compose.yml
 
 ```
-version: "3.8"
-
-services:
-  homeassistant:
-    image: ghcr.io/home-assistant/home-assistant:stable
-    container_name: homeassistant
-    restart: unless-stopped
-    volumes:
-      - ./homeassistant:/config
-      - /etc/localtime:/etc/localtime:ro
-    ports:
-      - "8123:8123"
-
-  mosquitto:
-    image: eclipse-mosquitto:2
-    container_name: mosquitto
-    restart: unless-stopped
-    volumes:
-      - ./mosquitto/config:/mosquitto/config
-      - ./mosquitto/data:/mosquitto/data
-      - ./mosquitto/log:/mosquitto/log
-    ports:
-      - "1883:1883"
-      - "9001:9001"
-
-  zigbee2mqtt:
-    image: koenkk/zigbee2mqtt:stable
-    container_name: zigbee2mqtt
-    restart: unless-stopped
-    volumes:
-      - ./zigbee2mqtt/data:/app/data
-    devices:
-      - "${YOUR_DONGLE_ID}:/dev/ttyACM0"
-    ports:
-      - "8080:8080"
-    environment:
-      - TZ=Europe/Warsaw"
+services:                                                             
+  homeassistant:                                                      
+    image: ghcr.io/home-assistant/home-assistant:stable               
+    container_name: homeassistant                                     
+    restart: unless-stopped                                           
+    volumes:                                                          
+      - ./homeassistant:/config                                       
+      - /etc/localtime:/etc/localtime:ro                              
+    ports:                                                            
+      - "8123:8123"                                                   
+                                                                      
+  mosquitto:                                                          
+    image: eclipse-mosquitto:2                                        
+    container_name: mosquitto                                         
+    restart: unless-stopped                                           
+    volumes:                                                          
+      - ./mosquitto/config:/mosquitto/config                          
+      - ./mosquitto/data:/mosquitto/data                              
+      - ./mosquitto/log:/mosquitto/log                                
+    ports:                                                            
+      - "1883:1883"                                                   
+      - "9001:9001"                                                   
+                                                                      
+  zigbee2mqtt:                                                        
+    image: ghcr.io/koenkk/zigbee2mqtt:latest                          
+    container_name: zigbee2mqtt                                       
+    restart: unless-stopped                                           
+    volumes:                                                          
+      - ./zigbee2mqtt/data:/app/data                                  
+      - /run/udev:/run/udev:ro                                        
+    devices:                                                          
+      - "${YOUR_DONGLE_ID}:/dev/ttyACM0"                              
+    ports:                                                            
+      - "8080:8080"                                                   
+    environment:                                                      
+      - TZ=Europe/Warsaw                                              
 ```
 
 # 6. Create Mosquitto configuration
